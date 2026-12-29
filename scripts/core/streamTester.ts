@@ -28,6 +28,8 @@ export type StreamTesterResult = {
   status: {
     ok: boolean
     code: string
+    // Seconds the server asks to wait before the next request
+    retryAfter?: number
   }
 }
 
@@ -89,7 +91,12 @@ export class StreamTester {
     try {
       code = await this.checkLink(stream, signal)
     } catch (err: unknown) {
-      code = signal.aborted ? 'TIMEOUT' : getErrorCode(err as StreamTesterError)
+      const error = err as StreamTesterError
+      code = signal.aborted ? 'TIMEOUT' : getErrorCode(error)
+      if (error.response?.status === 429) {
+        const retryAfter = parseInt(error.response.headers['retry-after'])
+        if (retryAfter >= 0) return { status: { ok: false, code, retryAfter } }
+      }
     }
 
     return { status: { ok: code === 'OK', code } }

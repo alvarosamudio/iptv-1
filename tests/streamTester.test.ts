@@ -45,6 +45,8 @@ const server = http.createServer((req, res) => {
     res.writeHead(isAllowed ? 200 : 403).end(video)
   } else if (path === '/protected.m3u8') {
     res.end(media('protected.ts'))
+  } else if (path === '/limited.m3u8') {
+    res.writeHead(429, { 'Retry-After': '6' }).end()
   } else if (path in pages) {
     res.end(pages[path])
   } else if (path !== '/silent.m3u8') {
@@ -105,6 +107,10 @@ describe('StreamTester', () => {
     ['rtmp://127.0.0.1/live', 'UNSUPPORTED_PROTOCOL']
   ])('rejects %s with %s', async (path, code) => {
     expect(await check(path)).toEqual({ ok: false, code })
+  })
+
+  it('reports how long the server asks to wait', async () => {
+    expect(await check('/limited.m3u8')).toMatchObject({ ok: false, retryAfter: 6 })
   })
 
   it('sends the headers of the stream with every request', async () => {
