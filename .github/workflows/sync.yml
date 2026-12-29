@@ -1,0 +1,27 @@
+name: sync
+on:
+  workflow_dispatch:
+  schedule:
+    # Después de las actualizaciones oficiales de las 12:00 UTC
+    - cron: '30 13 * * *'
+permissions:
+  contents: write
+concurrency: sync
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Avanzar master hasta iptv-org/iptv
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha=$(gh api repos/iptv-org/iptv/commits/master --jq .sha)
+          echo "Oficial: $sha"
+          # force=false: solo avance rápido, nunca sobrescribe commits propios
+          if ! gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/master" \
+              -f sha="$sha" -F force=false --jq .object.sha; then
+            echo "::error::No se pudo avanzar master. Si el oficial cambió archivos de .github/workflows, o si master tiene commits propios, sincroniza a mano: git pull --ff-only upstream master && git push origin master"
+            exit 1
+          fi
