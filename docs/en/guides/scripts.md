@@ -23,6 +23,7 @@ For the scripts to work, you must have [Node.js](https://nodejs.org/en) installe
 - [playlist:validate](#playlistvalidate)
 - [playlist:lint](#playlistlint)
 - [playlist:test](#playlisttest)
+- [playlist:working](#playlistworking)
 - [playlist:edit](#playlistedit)
 - [playlist:export](#playlistexport)
 - [report:create](#reportcreate)
@@ -192,11 +193,27 @@ streams/fr.m3u
 │  7  │ AlpedHuezTV.fr            │ https://edge.vedge.infomaniak.com/livecast/ik:adhtv/chunklist.m3u8                                   │ Not 24/7       │ HTTP_NOT_FOUND            │
 ```
 
+The status is `OK` only if the video itself could be downloaded. Codes starting with `VIDEO_` mean that the link opens, but the video behind it does not.
+
 Also, if you add the `--fix` option to the command, the script will automatically remove all broken streams it finds from your local copy of the playlists:
 
 ```sh
 npm run playlist:test streams/fr.m3u -- --fix
 ```
+
+## playlist:working
+
+Tests all links in one language and saves the channels that work to `.gh-pages/working/<language>.m3u`. If the main link of a channel is down, the next best one is used.
+
+```sh
+# Spanish channels
+npm run playlist:working
+
+# another language
+npm run playlist:working -- --language fra
+```
+
+The result depends on the network it is run from: channels that are geo-blocked in your country are left out.
 
 ## playlist:edit
 

@@ -15,5 +15,8 @@ export default {
     url: 'https://59d39900ebfb8.streamlock.net/bahartv/bahartv/playlist.m3u8',
     http: { referrer: '', 'user-agent': '' },
     status: { ok: false, code: 'HTTP_404_NOT_FOUND', message: 'HTTP 404 Not Found' }
-  }
+  },
+  'https://example.com/broken.m3u8': { status: { ok: false, code: 'NO_VIDEO' } },
+  'https://example.com/working.m3u8': { status: { ok: true, code: 'OK' } },
+  'https://example.com/worse.m3u8': { status: { ok: true, code: 'OK' } }
 }

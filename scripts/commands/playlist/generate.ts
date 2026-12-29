@@ -1,5 +1,6 @@
 import { LOGS_DIR, PUBLIC_DIR, STREAMS_DIR } from '../../constants'
 import { Storage, File } from '@freearhey/storage-js'
+import { setUniqueNames, sortPublicStreams } from '../../core/publicStreams'
 import { PlaylistParser } from '../../core'
 import { loadData, data } from '../../api'
 import { Logger } from '@freearhey/core'
@@ -49,34 +50,10 @@ async function main() {
   await Storage.copy(STREAMS_DIR, path.join(PUBLIC_DIR, 'raw'))
 
   logger.info('create unique names...')
-  const channelCountries = new Map<string | undefined, Set<string | undefined>>()
-  streams.forEach((stream: Stream) => {
-    const channel = stream.getChannel()
-    if (!channelCountries.has(channel?.name)) {
-      channelCountries.set(channel?.name, new Set())
-    }
-    channelCountries.get(channel?.name)!.add(channel?.getCountry()?.name)
-  })
-  for (const stream of streams.all()) {
-    const countries = channelCountries.get(stream.getChannel()?.name)
-    stream.hasUniqueName = countries ? countries.size === 1 : false
-  }
+  setUniqueNames(streams)
 
   logger.info('sorting streams...')
-  streams = streams.sortBy(
-    [
-      (stream: Stream) => {
-        const channel = stream.getChannel()
-        return `${channel?.name} (${channel?.getCountry()?.name})`
-      },
-      (stream: Stream) => (stream.getFeed()?.is_main ? 1 : 0),
-      (stream: Stream) => stream.getFeed()?.name,
-      (stream: Stream) => (stream.isGeoBlocked ? -1 : 0),
-      (stream: Stream) => (stream.isNot247 ? -1 : 0),
-      (stream: Stream) => stream.getVerticalResolution()
-    ],
-    ['asc', 'desc', 'asc', 'desc', 'desc', 'desc']
-  )
+  streams = sortPublicStreams(streams)
 
   logger.info('filtering streams...')
   streams = streams
