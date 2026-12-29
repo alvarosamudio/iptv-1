@@ -213,6 +213,8 @@ npm run playlist:working
 npm run playlist:working -- --language fra
 ```
 
+A channel that stops working is kept for 3 more days (see `--keep-days`), in case the failure is temporary. Some servers limit the number of requests, so the script may take several minutes.
+
 The result depends on the network it is run from: channels that are geo-blocked in your country are left out.
 
 ## playlist:edit

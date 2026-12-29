@@ -1,0 +1,5 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="France2.fr@SD",First
+https://example.com/working.m3u8
+#EXTINF:-1 tvg-id="France3.fr@SD",Second
+https://example.com/broken.m3u8
