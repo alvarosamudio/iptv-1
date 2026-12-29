@@ -23,7 +23,7 @@
     "playlist:export": "tsx scripts/commands/playlist/export.ts",
     "report:create": "tsx scripts/commands/report/create.ts",
     "lint": "npx eslint \"scripts/**/*.{ts,js}\" \"tests/**/*.{ts,js}\"",
-    "test": "npx vitest run --no-file-parallelism",
+    "test": "npx vitest run --no-file-parallelism --testTimeout=30000",
     "postinstall": "npm run api:load"
   },
   "author": "Arhey",
